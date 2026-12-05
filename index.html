@@ -20,50 +20,50 @@
   <meta name="msapplication-TileColor" content="#021d27">
   <title>График работы</title>
   <script>
-    const APP_VERSION = "4.1.15";
+    const APP_VERSION = "4.1.16";
 
-    //+изменение localStorage
-    let param = localStorage.getItem('vtzCalendar')
-    /*if(param) {
-      param = JSON.parse(param)
-    } else {
-      param = { team: 6, nightTheme: window.matchMedia('(prefers-color-scheme: dark)').media !== 'not all' }
-      localStorage.setItem('vtzCalendar', JSON.stringify(param))
-    }*/
-    param = param ? JSON.parse(param) : { team: null, nightTheme: null }
-    let saveDef = localStorage.theme != null || localStorage.team != null
-    if (localStorage.theme != null) {
-      param.nightTheme = localStorage.theme == "night"
-      localStorage.removeItem('theme')
-    }
-    if (localStorage.team != null) {
-      param.team = parseInt(localStorage.team)
-      localStorage.removeItem('team')
-    }
-    if (saveDef) {
-      localStorage.setItem('vtzCalendar', JSON.stringify(param))
-    }
-    //-изменение localStorage
+    //+ настройки приложения
+    let param;
+    try {
+      param = JSON.parse(localStorage.getItem('vtzCalendar'));
 
-    //+значения при старте по умолчанию
-    saveDef = param.nightTheme == null || param.team == null
-    if (param.nightTheme == null) {
-      param.nightTheme = window.matchMedia('(prefers-color-scheme: dark)').media !== 'not all'
+      // Проверка корректности структуры
+      if (!param || typeof param !== 'object' || Array.isArray(param)) {
+        throw new Error('Некорректный формат настроек');
+      }
     }
+    catch (e) {
+      param = {
+        team: 6,
+        nightTheme: window.matchMedia('(prefers-color-scheme: dark)').matches
+      };
+    }
+
+    // Заполнение отсутствующих параметров значениями по умолчанию
+    let changed = false;
+
     if (param.team == null) {
-      param.team = 6
+      param.team = 6;
+      changed = true;
     }
-    if (saveDef) {
-      localStorage.setItem('vtzCalendar', JSON.stringify(param))
+
+    if (param.nightTheme == null) {
+      param.nightTheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      changed = true;
     }
-    //-значения при старте по умолчанию
-    //todo переписать через год (01.12.2026) 2 блока выше 
+
+    if (changed || !localStorage.getItem('vtzCalendar')) {
+      localStorage.setItem('vtzCalendar', JSON.stringify(param));
+    }
+    //- настройки приложения
+
+    //+ применение темы
     if (param.nightTheme) {
-      document.documentElement.setAttribute("theme", "dark")
+      document.documentElement.setAttribute("theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("theme");
     }
-    else {
-      document.documentElement.removeAttribute("theme")
-    }
+    //- применение темы
   </script>
 
   <style>
